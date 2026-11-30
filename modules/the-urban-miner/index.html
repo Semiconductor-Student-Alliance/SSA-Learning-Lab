@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Urban Miner: E-Waste to Edge AI</title>
+  <style>
+    /* =========================================================================
+       MODERN STEM LAB WORKBENCH — DESIGN TOKENS
+       ========================================================================= */
+    :root {
+      --bg-page: #F6F8FA;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border-soft: #CBD5E1;
+      --border-strong: #1E293B;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      /* Semantic Colors */
+      --blue: #2563EB;
+      --blue-light: #EFF6FF;
+      --blue-dark: #1D4ED8;
+
+      --green: #059669;
+      --green-light: #ECFDF5;
+      --green-dark: #047857;
+
+      --amber: #D97706;
+      --amber-light: #FFFBEB;
+      --amber-dark: #B45309;
+
+      --red: #DC2626;
+      --red-light: #FEF2F2;
+      --red-dark: #B91C1C;
+
+      --wire-off: #CBD5E1;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Code', Consolas, Monaco, monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, select, input {
+      font-family: var(--font-sans);
+    }
+
+    button {
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* =========================================================================
+       TOP NAVIGATION & LEVEL BAR
+       ========================================================================= */
+    header {
+      background: var(--bg-card);
+      border-bottom: 2px solid var(--border-soft);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--blue-light);
+      border: 2px solid var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .level-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .level-btn {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-soft);
+      border-bottom-width: 4px;
+      color: var(--text-secondary);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .level-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .level-btn.active {
+      background: var(--blue-light);
+      border-color: var(--blue);
+      color: var(--blue-dark);
+    }
+
+    .level-btn.completed {
+      background: var(--green-light);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .impact-pill {
+      background: var(--amber-light);
+      border: 2px solid var(--amber);
+      color: var(--amber-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .tactile-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-bottom-width: 4px;
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .tactile-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .tactile-btn.primary {
+      background: var(--blue);
+      border-color: var(--blue-dark);
+      color: #FFFFFF;
+    }
+
+    .tactile-btn.primary:hover {
+      background: var(--blue-dark);
+    }
+
+    .tactile-btn.success {
+      background: var(--green);
+      border-color: var(--green-dark);
+      color: #FFFFFF;
+    }
+
+    .tactile-btn.success:hover {
+      background: var(--green-dark);
+    }
+
+    /* =========================================================================
+       3-STEP PROGRESS BAR & MISSION COACH BANNER
+       ========================================================================= */
+    .top-strip {
+      max-width: 1460px;
+      width: 100%;
+      margin: 16px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .step-pill {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .step-pill.current {
+      border-color: var(--blue);
+      background: var(--blue-light);
+      color: var(--blue-dark);
+    }
+
+    .step-pill.current .step-num {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .step-pill.done {
+      border-color: var(--green);
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .step-pill.done .step-num {
+      background: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+    }
+
+    .coach-banner {
+      background: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-left: 8px solid var(--blue);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+    }
+
+    .coach-avatar {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .coach-banner.success {
+      border-left-color: var(--green);
+      background: var(--green-light);
+    }
+
+    /* =========================================================================
+       MAIN 2-COLUMN WORKBENCH
+       ========================================================================= */
+    main.workbench {
+      max-width: 1460px;
+      width: 100%;
+      margin: 16px auto 28px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card.locked-phase {
+      opacity: 0.85;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--bg-subtle);
+      padding-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .phase-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .phase-badge.blue {
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      border: 1px solid var(--blue);
+    }
+
+    .phase-badge.green {
+      background: var(--green-light);
+      color: var(--green-dark);
+      border: 1px solid var(--green);
+    }
+
+    .help-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--blue);
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .help-btn:hover {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================================
+       PHASE 1: AI VISION LAB
+       ========================================================================= */
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #1E293B;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    #pcb-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cam-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-primary);
+      border: 1px solid var(--border-soft);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .cam-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-secondary);
+      border: 2px solid var(--border-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .cam-badge.found {
+      background: var(--green-light);
+      color: var(--green-dark);
+      border-color: var(--green);
+    }
+
+    .section-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* Filter Cards */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .filter-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-bottom-width: 4px;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      cursor: grab;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .filter-card:hover {
+      border-color: var(--blue);
+      background: var(--blue-light);
+    }
+
+    .filter-card:active {
+      cursor: grabbing;
+      transform: translateY(2px);
+    }
+
+    .filter-card.used {
+      opacity: 0.55;
+      border-style: dashed;
+    }
+
+    .filter-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+
+    .filter-desc {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* Pipeline Slots */
+    .pipeline-box {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pipe-end {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-align: center;
+      min-width: 78px;
+    }
+
+    .pipe-end.found {
+      background: var(--green-light);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .drop-slot {
+      flex: 1;
+      min-width: 118px;
+      min-height: 46px;
+      border: 2px dashed #94A3B8;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .drop-slot.drag-over {
+      border-color: var(--blue);
+      background: var(--blue-light);
+      color: var(--blue-dark);
+    }
+
+    .drop-slot.filled {
+      border-style: solid;
+      border-color: var(--blue);
+      background: var(--blue-light);
+      color: var(--blue-dark);
+    }
+
+    .drop-slot.valid {
+      border-color: var(--green);
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .pipe-arrow {
+      font-weight: 900;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .pipe-arrow.active {
+      color: var(--green);
+    }
+
+    /* Feedback Callouts */
+    .callout {
+      background: var(--blue-light);
+      border: 2px solid #BFDBFE;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+    }
+
+    .callout.warn {
+      background: var(--amber-light);
+      border-color: #FDE68A;
+      color: #78350F;
+    }
+
+    .callout.success {
+      background: var(--green-light);
+      border-color: #A7F3D0;
+      color: #064E3B;
+    }
+
+    .callout.error {
+      background: var(--red-light);
+      border-color: #FECACA;
+      color: #7F1D1D;
+    }
+
+    /* =========================================================================
+       PHASE 2: ROBOT BRAIN (DIGITAL LOGIC WORKBENCH)
+       ========================================================================= */
+    .circuit-stage {
+      position: relative;
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 18px 14px;
+      min-height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow-x: auto;
+    }
+
+    .wire-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .wire-path {
+      fill: none;
+      stroke: var(--wire-off);
+      stroke-width: 4;
+      stroke-linecap: round;
+      transition: stroke 0.2s ease;
+    }
+
+    .wire-path.on {
+      stroke: var(--green);
+    }
+
+    .wire-path.amber {
+      stroke: var(--amber);
+    }
+
+    .circuit-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      z-index: 2;
+      position: relative;
+    }
+
+    .input-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      min-width: 142px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-card.on {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+
+    .input-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .bit-pill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--red-light);
+      color: var(--red-dark);
+      border: 1px solid var(--red);
+    }
+
+    .bit-pill.on {
+      background: var(--green);
+      color: #FFFFFF;
+      border-color: var(--green-dark);
+    }
+
+    .switch-btn {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-soft);
+      border-bottom-width: 4px;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .switch-btn.on {
+      background: var(--green);
+      border-color: var(--green-dark);
+      color: #FFFFFF;
+    }
+
+    .gate-card {
+      background: var(--bg-card);
+      border: 2px solid var(--blue);
+      border-radius: 10px;
+      padding: 10px;
+      min-width: 112px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gate-card.on {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+
+    .gate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .gate-select {
+      width: 100%;
+      padding: 6px;
+      border-radius: 6px;
+      border: 2px solid var(--blue);
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      font-weight: 800;
+      font-size: 0.86rem;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .gate-out {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .dff-card {
+      background: var(--bg-card);
+      border: 2px solid var(--amber);
+      border-radius: 10px;
+      padding: 10px;
+      min-width: 132px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dff-card.latched {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+
+    .dff-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--amber-dark);
+    }
+
+    .clk-btn {
+      background: var(--amber);
+      border: 2px solid var(--amber-dark);
+      border-bottom-width: 4px;
+      color: #FFFFFF;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .clk-btn:hover {
+      background: var(--amber-dark);
+    }
+
+    .clk-btn.ready {
+      background: var(--green);
+      border-color: var(--green-dark);
+    }
+
+    /* Live Mini Truth Table */
+    .truth-box {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .truth-info {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .truth-info h3 {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .truth-info p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .mini-tt {
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 6px;
+      overflow: hidden;
+      font-size: 0.78rem;
+      min-width: 200px;
+    }
+
+    .mini-tt th, .mini-tt td {
+      padding: 5px 12px;
+      text-align: center;
+      border-bottom: 1px solid var(--bg-subtle);
+    }
+
+    .mini-tt th {
+      background: var(--bg-subtle);
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .mini-tt tr.active-row {
+      background: var(--green-light);
+      font-weight: 800;
+      color: var(--green-dark);
+    }
+
+    .mini-tt tr.active-row td:last-child {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .phase3-cta {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-soft);
+      border-bottom-width: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin-top: auto;
+    }
+
+    .phase3-cta:disabled {
+      cursor: not-allowed;
+    }
+
+    .phase3-cta.unlocked {
+      background: var(--green);
+      border-color: var(--green-dark);
+      color: #FFFFFF;
+    }
+
+    .phase3-cta.unlocked:hover {
+      background: var(--green-dark);
+    }
+
+    /* =========================================================================
+       MODALS (GLOSSARY, PHASE 3 NEIGHBORHOOD MAP, MISSION REPORT)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      max-width: 920px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--bg-subtle);
+      padding-bottom: 12px;
+      gap: 10px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    /* Phase 3 Neighborhood Layout */
+    .p3-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 16px;
+    }
+
+    .sensor-card {
+      background: var(--green-light);
+      border: 2px solid var(--green);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sensor-visual {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .chip-icon-box {
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 2px solid var(--amber);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--amber-dark);
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .neighborhood-map {
+      background: #E0F2FE;
+      border: 2px solid #7DD3FC;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+    }
+
+    .spot-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-bottom-width: 4px;
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .spot-btn:hover {
+      border-color: var(--blue);
+      background: var(--blue-light);
+    }
+
+    .spot-btn.deployed {
+      border-color: var(--green);
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .spot-emoji {
+      font-size: 1.5rem;
+    }
+
+    .reading-box {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.84rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-top: 2px solid var(--bg-subtle);
+      padding-top: 14px;
+    }
+
+    /* Mission Report */
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .metric-box {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--green-dark);
+    }
+
+    .metric-lbl {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .student-input {
+      width: 100%;
+      max-width: 340px;
+      padding: 8px 12px;
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       RESPONSIVE & PRINT
+       ========================================================================= */
+    @media (max-width: 1024px) {
+      main.workbench, .p3-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .progress-bar {
+        grid-template-columns: 1fr;
+      }
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #report-modal, #report-modal * {
+        visibility: visible;
+      }
+      #report-modal {
+        position: absolute;
+        inset: 0;
+        background: #FFFFFF;
+        display: block !important;
+      }
+      #report-modal .modal-card {
+        border: 2px solid #000000;
+        box-shadow: none;
+        max-height: none;
+      }
+      .print-hide {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER BAR
+       ========================================================================= -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">&#9851;</div>
+      <div>
+        <h1>The Urban Miner: E-Waste to Edge AI</h1>
+        <p>Middle School STEM Lab Workbench (Grades 5&ndash;8)</p>
+      </div>
+    </div>
+
+    <div class="level-tabs" role="tablist" aria-label="Mission Levels">
+      <button class="level-btn active" data-level="0" onclick="selectLevel(0)">Level 1: Old Smartphone</button>
+      <button class="level-btn" data-level="1" onclick="selectLevel(1)">Level 2: Factory Controller</button>
+      <button class="level-btn" data-level="2" onclick="selectLevel(2)">Level 3: Server Blade</button>
+    </div>
+
+    <div class="header-actions">
+      <div class="impact-pill" id="impact-pill">Saved: 0g Si &bull; 0g Au &bull; 0 Sensors</div>
+      <button class="tactile-btn" id="sound-btn" onclick="toggleSound()">Sound: ON</button>
+      <button class="tactile-btn primary" onclick="openReportModal()">Lab Mission Report</button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       3-STEP PROGRESS BAR & MISSION COACH
+       ========================================================================= -->
+  <div class="top-strip">
+    <div class="progress-bar">
+      <div class="step-pill current" id="step-1">
+        <span class="step-num">1</span>
+        <span>Spot the Chip (AI Vision)</span>
+      </div>
+      <div class="step-pill" id="step-2">
+        <span class="step-num">2</span>
+        <span>Wire the Robot (Digital Logic)</span>
+      </div>
+      <div class="step-pill" id="step-3">
+        <span class="step-num">3</span>
+        <span>Reuse the Chip (Eco Impact)</span>
+      </div>
+    </div>
+
+    <div class="coach-banner" id="coach-banner">
+      <div class="coach-avatar" aria-hidden="true">&#129302;</div>
+      <div id="coach-text">
+        <strong>Mission Coach:</strong> Welcome to the lab! Start on the left by adding <strong>2 AI Vision Filters</strong> so our camera can spot the microchip hidden on this old smartphone board.
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MAIN 2-COLUMN WORKBENCH
+       ========================================================================= -->
+  <main class="workbench">
+
+    <!-- LEFT CARD: PHASE 1 AI VISION LAB -->
+    <section class="card" aria-label="Phase 1 AI Vision Lab">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>1. AI Vision Lab</h2>
+          <span class="phase-badge blue">Spot the Chip</span>
+        </div>
+        <button class="tactile-btn" onclick="resetPipeline()">Reset Filters</button>
+      </div>
+
+      <div class="canvas-frame">
+        <canvas id="pcb-canvas"></canvas>
+        <div class="cam-tag" id="cam-tag">Camera: Old Smartphone Board</div>
+        <div class="cam-badge" id="cam-badge">Scanning...</div>
+      </div>
+
+      <div class="section-row">
+        <span>Filter Cards (Drag or Click to Add)</span>
+        <span>Click "?" to learn how each works</span>
+      </div>
+
+      <div class="filter-grid">
+        <div class="filter-card" draggable="true" data-filter="GRAYSCALE" onclick="clickAddFilter('GRAYSCALE')">
+          <div class="filter-card-top">
+            <span>&#9681; Grayscale</span>
+            <button class="help-btn" type="button" onclick="event.stopPropagation(); openGlossary('grayscale')" aria-label="Learn about Grayscale">?</button>
+          </div>
+          <div class="filter-desc">Removes distracting colors</div>
+        </div>
+
+        <div class="filter-card" draggable="true" data-filter="EDGE_DETECT" onclick="clickAddFilter('EDGE_DETECT')">
+          <div class="filter-card-top">
+            <span>&#9638; Edge Detection</span>
+            <button class="help-btn" type="button" onclick="event.stopPropagation(); openGlossary('edge')" aria-label="Learn about Edge Detection">?</button>
+          </div>
+          <div class="filter-desc">Outlines sharp shapes</div>
+        </div>
+
+        <div class="filter-card" draggable="true" data-filter="BLUR" onclick="clickAddFilter('BLUR')">
+          <div class="filter-card-top">
+            <span>&#9676; Blur</span>
+          </div>
+          <div class="filter-desc">Makes the photo fuzzy</div>
+        </div>
+
+        <div class="filter-card" draggable="true" data-filter="INVERT" onclick="clickAddFilter('INVERT')">
+          <div class="filter-card-top">
+            <span>&#9680; Invert Colors</span>
+          </div>
+          <div class="filter-desc">Flips light and dark</div>
+        </div>
+      </div>
+
+      <div class="section-row">
+        <span>Active AI Pipeline (Click a slot to remove)</span>
+      </div>
+
+      <div class="pipeline-box">
+        <div class="pipe-end">Camera</div>
+        <span class="pipe-arrow" id="arr-1">&rarr;</span>
+        <div class="drop-slot" id="slot-0" data-slot="0" onclick="clearSlot(0)">Slot 1 (Drop Here)</div>
+        <span class="pipe-arrow" id="arr-2">&rarr;</span>
+        <div class="drop-slot" id="slot-1" data-slot="1" onclick="clearSlot(1)">Slot 2 (Drop Here)</div>
+        <span class="pipe-arrow" id="arr-3">&rarr;</span>
+        <div class="pipe-end" id="p1-result">Searching</div>
+      </div>
+
+      <div class="callout" id="p1-feedback">
+        <strong>Hint:</strong> Bright board colors can confuse the AI camera. Try removing colors with <strong>Grayscale</strong> first, then outline the chip with <strong>Edge Detection</strong>!
+      </div>
+    </section>
+
+    <!-- RIGHT CARD: PHASE 2 ROBOT BRAIN (DIGITAL LOGIC) -->
+    <section class="card" id="phase2-card" aria-label="Phase 2 Robot Brain">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>2. Robot Brain (Digital Logic)</h2>
+          <span class="phase-badge green">Wire the Robot</span>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="tactile-btn" onclick="openGlossary('and')">AND?</button>
+          <button class="tactile-btn" onclick="openGlossary('or')">OR?</button>
+          <button class="tactile-btn" onclick="openGlossary('xor')">XOR?</button>
+        </div>
+      </div>
+
+      <!-- Interactive Circuit Stage -->
+      <div class="circuit-stage" id="circuit-stage">
+        <svg class="wire-svg" id="wire-svg"></svg>
+
+        <!-- Column 1: Inputs -->
+        <div class="circuit-col">
+          <div class="input-card" id="in-chip-card">
+            <div class="input-top">
+              <span>Chip Spotted</span>
+              <span class="bit-pill" id="bit-chip">0</span>
+            </div>
+            <div style="font-size:0.72rem; color:var(--text-secondary);">Auto-set by AI Vision</div>
+          </div>
+
+          <div class="input-card" id="in-safe-card">
+            <div class="input-top">
+              <span>Robot Safety Lock</span>
+              <span class="bit-pill" id="bit-safe">0</span>
+            </div>
+            <button class="switch-btn" id="btn-safe" onclick="toggleSwitch('safe')">Switch: OFF (0)</button>
+          </div>
+
+          <div class="input-card" id="in-extra-card" style="display:none;">
+            <div class="input-top">
+              <span id="extra-label">Arm Path Clear</span>
+              <span class="bit-pill" id="bit-extra">0</span>
+            </div>
+            <button class="switch-btn" id="btn-extra" onclick="toggleSwitch('extra')">Switch: OFF (0)</button>
+          </div>
+        </div>
+
+        <!-- Column 2: Gate 1 -->
+        <div class="circuit-col">
+          <div class="gate-card" id="gate1-card">
+            <div class="gate-header">
+              <span>LOGIC GATE 1</span>
+              <button class="help-btn" type="button" onclick="openGlossary(state.gate1.toLowerCase())" aria-label="Learn about Gate 1">?</button>
+            </div>
+            <select class="gate-select" id="gate1-select" onchange="onGateChange()" aria-label="Logic Gate 1">
+              <option value="OR">OR</option>
+              <option value="AND">AND</option>
+              <option value="XOR">XOR</option>
+            </select>
+            <div class="gate-out">Output: <span class="mono" id="gate1-out">0</span></div>
+          </div>
+        </div>
+
+        <!-- Column 3: Gate 2 (Levels 2 & 3) -->
+        <div class="circuit-col" id="col-gate2" style="display:none;">
+          <div class="gate-card" id="gate2-card">
+            <div class="gate-header">
+              <span>LOGIC GATE 2</span>
+              <button class="help-btn" type="button" onclick="openGlossary(state.gate2.toLowerCase())" aria-label="Learn about Gate 2">?</button>
+            </div>
+            <select class="gate-select" id="gate2-select" onchange="onGateChange()" aria-label="Logic Gate 2">
+              <option value="XOR">XOR</option>
+              <option value="OR">OR</option>
+              <option value="AND">AND</option>
+            </select>
+            <div class="gate-out">Output: <span class="mono" id="gate2-out">0</span></div>
+          </div>
+        </div>
+
+        <!-- Column 4: Memory Latch (D Flip-Flop) -->
+        <div class="circuit-col">
+          <div class="dff-card" id="dff-card">
+            <div class="dff-title-row">
+              <span>Memory Latch</span>
+              <button class="help-btn" type="button" onclick="openGlossary('dff')" aria-label="Learn about Memory Latch">?</button>
+            </div>
+            <div style="font-size:0.74rem; color:var(--text-secondary);">
+              Input D=<strong class="mono" id="dff-d">0</strong> | Saved Q=<strong class="mono" id="dff-q">0</strong>
+            </div>
+            <button class="clk-btn" id="clk-btn" onclick="pulseClock()">
+              Send Clock Pulse &amp; Extract Chip!
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE Mini Truth Table -->
+      <div class="truth-box">
+        <div class="truth-info">
+          <h3>Live Truth Table: <span id="tt-gate-name" style="color:var(--blue);">OR Gate</span></h3>
+          <p id="tt-analogy">Outputs 1 if AT LEAST ONE input is 1. Watch the green row move as you flip switches!</p>
+        </div>
+        <table class="mini-tt mono" aria-label="Live Mini Truth Table">
+          <thead>
+            <tr><th>Input A</th><th>Input B</th><th>Output</th></tr>
+          </thead>
+          <tbody id="mini-tt-body">
+            <!-- Populated live by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout" id="p2-feedback">
+        <strong>Safety Rule:</strong> The robot arm should ONLY grab the chip when <strong>Chip Spotted = 1</strong> AND <strong>Robot Safety Lock = 1</strong>. Pick the right gate, flip the switch, and pulse the clock!
+      </div>
+
+      <button class="phase3-cta" id="phase3-btn" disabled onclick="openPhase3Modal()">
+        &#128274; Extract the Microchip to Unlock Step 3
+      </button>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       GLOSSARY / "?" LEARN MORE MODAL
+       ========================================================================= -->
+  <div class="modal-backdrop" id="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="gloss-title">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-header">
+        <h2 id="gloss-title">Concept Explorer</h2>
+        <button class="tactile-btn" onclick="closeModal('glossary-modal')">Close</button>
+      </div>
+      <p id="gloss-desc" style="font-size:0.95rem; color:var(--text-primary);"></p>
+      <div class="callout success" id="gloss-analogy"></div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button class="tactile-btn primary" onclick="closeModal('glossary-modal')">Got It!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PHASE 3 MODAL: GIVE THE CHIP A NEW LIFE
+       ========================================================================= -->
+  <div class="modal-backdrop" id="phase3-modal" role="dialog" aria-modal="true" aria-labelledby="p3-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="p3-title">3. Give the Chip a New Life!</h2>
+          <p style="font-size:0.84rem; color:var(--text-secondary);">Your salvaged microchip is now powering a recycled Neighborhood Air Quality Sensor.</p>
+        </div>
+        <button class="tactile-btn" onclick="closeModal('phase3-modal')">Close</button>
+      </div>
+
+      <div class="p3-grid">
+        <!-- Left: Recycled Sensor Card -->
+        <div class="sensor-card">
+          <div class="sensor-visual">
+            <div class="chip-icon-box">
+              <span style="font-size:1.4rem;">&#128187;</span>
+              <span id="p3-chip-tag">CHIP #1</span>
+            </div>
+            <div>
+              <h3 style="font-size:1rem; color:var(--green-dark);">Neighborhood Air Sensor</h3>
+              <p style="font-size:0.8rem; color:var(--text-secondary);">Recycled from <strong id="p3-source-board">Old Smartphone</strong></p>
+            </div>
+          </div>
+
+          <div class="reading-box" id="p3-impact-summary">
+            <div><strong>Materials Saved:</strong> <span class="mono" id="p3-mat">14g Silicon, 2g Gold</span></div>
+            <div><strong>Power Used:</strong> <span class="mono">Super Low — 2.1 mW</span></div>
+            <div style="margin-top:6px; color:var(--green-dark); font-weight:700;">&#127793; E-waste kept out of landfills!</div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Neighborhood Map -->
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="font-size:0.86rem; font-weight:800; color:var(--text-primary);">
+            Click a neighborhood spot to place your recycled sensor:
+          </div>
+          <div class="neighborhood-map" id="neighborhood-map">
+            <!-- Populated by JS -->
+          </div>
+          <div class="reading-box" id="live-reading">
+            <strong>Live Sensor Reading:</strong> Click any location above to deploy your sensor and see real-time air quality data!
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="tactile-btn" onclick="closeModal('phase3-modal'); openReportModal();">View Lab Mission Report</button>
+        <button class="tactile-btn success" id="next-lvl-btn" onclick="goNextLevel()">Next Level: Factory Controller &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       LAB MISSION REPORT MODAL (PRINTABLE)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="rep-title">
+    <div class="modal-card" style="max-width:720px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="rep-title">Lab Mission Report</h2>
+          <p style="font-size:0.82rem; color:var(--text-secondary);">The Urban Miner: E-Waste to Edge AI &bull; Middle School STEM Lab</p>
+        </div>
+        <button class="tactile-btn print-hide" onclick="closeModal('report-modal')">Close</button>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <label for="student-name" style="font-weight:800; font-size:0.9rem;">Student Name:</label>
+        <input type="text" id="student-name" class="student-input" placeholder="Enter your name here..." />
+      </div>
+
+      <div class="report-grid">
+        <div class="metric-box">
+          <div class="metric-val" id="rep-levels">0 / 3</div>
+          <div class="metric-lbl">Boards Recycled</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="rep-acc">100%</div>
+          <div class="metric-lbl">AI Vision Accuracy</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="rep-saved">0g Si / 0g Au</div>
+          <div class="metric-lbl">E-Waste Saved</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="rep-sensors">0</div>
+          <div class="metric-lbl">Sensors Deployed</div>
+        </div>
+      </div>
+
+      <div class="callout success">
+        <strong>STEM Concepts Mastered:</strong>
+        <ul style="margin-left:18px; margin-top:6px; font-size:0.86rem;">
+          <li><strong>AI Vision Filtering:</strong> Using Grayscale and Edge Detection to help computers spot microchips.</li>
+          <li><strong>Combinational Logic:</strong> Using AND, OR, and XOR gates to build safe robotic interlocks.</li>
+          <li><strong>Sequential Memory:</strong> Using a Memory Latch (D Flip-Flop) and Clock Pulse to trigger actions safely.</li>
+          <li><strong>Circular Sustainability:</strong> Giving salvaged e-waste a second life as ultra-low-power environmental sensors.</li>
+        </ul>
+      </div>
+
+      <div class="modal-footer print-hide">
+        <span style="font-size:0.8rem; color:var(--text-secondary);">Ready to print or save as PDF for class!</span>
+        <button class="tactile-btn primary" onclick="window.print()">Print / Save Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       GAME ENGINE (VANILLA JS)
+       ========================================================================= -->
+  <script>
+    /* -------------------------------------------------------------------------
+       1. GENTLE WEB AUDIO SYNTHESIZER
+       ------------------------------------------------------------------------- */
+    const Sound = {
+      on: true,
+      ctx: null,
+      tone(freq, dur = 0.08, type = 'sine', vol = 0.05) {
+        if (!this.on) return;
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + dur);
+        } catch (e) {}
+      },
+      click() { this.tone(480, 0.05, 'triangle', 0.04); },
+      snap() { this.tone(620, 0.07, 'sine', 0.05); },
+      oops() { this.tone(220, 0.14, 'triangle', 0.05); },
+      chime() {
+        this.tone(523.25, 0.09, 'sine', 0.06);
+        setTimeout(() => this.tone(659.25, 0.09, 'sine', 0.06), 90);
+        setTimeout(() => this.tone(783.99, 0.15, 'sine', 0.06), 180);
+      },
+      robot() {
+        this.tone(330, 0.1, 'triangle', 0.05);
+        setTimeout(() => this.tone(440, 0.1, 'triangle', 0.05), 110);
+        setTimeout(() => this.tone(660, 0.18, 'sine', 0.07), 220);
+      }
+    };
+
+    function toggleSound() {
+      Sound.on = !Sound.on;
+      document.getElementById('sound-btn').textContent = Sound.on ? 'Sound: ON' : 'Sound: OFF';
+      if (Sound.on) Sound.click();
+    }
+
+    /* -------------------------------------------------------------------------
+       2. KID-FRIENDLY GLOSSARY DATA
+       ------------------------------------------------------------------------- */
+    const GLOSSARY = {
+      grayscale: {
+        title: 'Grayscale Filter',
+        desc: 'Grayscale removes all bright colors (reds, greens, blues) and turns the picture into black, white, and shades of gray. This helps AI focus on shapes instead of getting distracted by colorful wires.',
+        analogy: 'Real-World Analogy: It is like turning a colorful comic book into a pencil sketch so you can easily see the outlines!'
+      },
+      edge: {
+        title: 'Edge Detection Filter',
+        desc: 'Edge Detection scans the picture for sharp changes between light and dark, then traces bright lines around every object. Computers use this to find square microchips.',
+        analogy: 'Real-World Analogy: It is like tracing around a cookie cutter with a bright highlighter pen!'
+      },
+      and: {
+        title: 'AND Gate (Safety Interlock)',
+        desc: 'An AND gate outputs 1 (ON) ONLY when BOTH Input A and Input B are 1 (ON). If either input is 0 (OFF), the output stays 0 (OFF).',
+        analogy: 'Real-World Analogy: An AND gate is like a treasure chest that needs BOTH keys turned at the exact same time to open!'
+      },
+      or: {
+        title: 'OR Gate',
+        desc: 'An OR gate outputs 1 (ON) if Input A is 1, OR Input B is 1, OR both are 1. It is only 0 (OFF) when both inputs are 0.',
+        analogy: 'Real-World Analogy: An OR gate is like a doorbell with a button at the front door and back door—pressing EITHER button rings the bell!'
+      },
+      xor: {
+        title: 'XOR Gate (Exclusive OR)',
+        desc: 'An XOR gate outputs 1 (ON) ONLY when the two inputs are DIFFERENT (one is 1 and the other is 0). If both are 0 or both are 1, it outputs 0.',
+        analogy: 'Real-World Analogy: An XOR gate is like a hallway light controlled by two switches—flipping one turns it on, but flipping both turns it back off!'
+      },
+      dff: {
+        title: 'Memory Latch (D Flip-Flop)',
+        desc: 'A D Flip-Flop is a tiny 1-bit memory block. It waits patiently until you send a Clock Pulse, then it locks in ("latches") the input value so the robot arm receives a steady, glitch-free command.',
+        analogy: 'Real-World Analogy: It is like taking a photo with a camera—nothing is saved until you press the shutter button (the Clock Pulse)!'
+      }
+    };
+
+    function openGlossary(key) {
+      Sound.click();
+      const item = GLOSSARY[key] || GLOSSARY.and;
+      document.getElementById('gloss-title').textContent = item.title;
+      document.getElementById('gloss-desc').textContent = item.desc;
+      document.getElementById('gloss-analogy').innerHTML = `<strong>${item.analogy}</strong>`;
+      document.getElementById('glossary-modal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      Sound.click();
+      document.getElementById(id).classList.remove('open');
+    }
+
+    /* -------------------------------------------------------------------------
+       3. LEVELS & NEIGHBORHOOD SPOTS
+       ------------------------------------------------------------------------- */
+    const LEVELS = [
+      {
+        id: 0,
+        name: 'Old Smartphone',
+        grade: 'Grades 5–6',
+        boardBg: '#166534',
+        traceColor: '#4ADE80',
+        chip: { x: 0.48, y: 0.36, w: 0.20, h: 0.30 },
+        si: 14, au: 2,
+        stages: 1,
+        extraLabel: null,
+        noiseCount: 70
+      },
+      {
+        id: 1,
+        name: 'Factory Controller',
+        grade: 'Grades 6–7',
+        boardBg: '#1E3A8A',
+        traceColor: '#60A5FA',
+        chip: { x: 0.26, y: 0.34, w: 0.20, h: 0.32 },
+        si: 22, au: 4,
+        stages: 2,
+        extraLabel: 'Arm Path Clear',
+        noiseCount: 130
+      },
+      {
+        id: 2,
+        name: 'Server Blade',
+        grade: 'Grades 7–8',
+        boardBg: '#4C1D95',
+        traceColor: '#C084FC',
+        chip: { x: 0.60, y: 0.30, w: 0.20, h: 0.34 },
+        si: 35, au: 7,
+        stages: 2,
+        extraLabel: 'Heat Safe',
+        noiseCount: 180
+      }
+    ];
+
+    const NEIGHBORHOOD_SPOTS = [
+      { id: 'school', name: 'Middle School', emoji: '🏫', reading: 'Air Quality: Clean & Healthy (AQI 24) • Power: 2.1 mW' },
+      { id: 'park', name: 'City Park', emoji: '🌳', reading: 'Air Quality: Fresh & Breezy (AQI 18) • Power: 1.9 mW' },
+      { id: 'bus', name: 'Bus Stop', emoji: '🚌', reading: 'Air Quality: Moderate — Bus Exhaust Spotted (AQI 58) • Power: 2.2 mW' },
+      { id: 'library', name: 'Public Library', emoji: '📚', reading: 'Air Quality: Super Clean (AQI 21) • Power: 2.0 mW' },
+      { id: 'field', name: 'Sports Field', emoji: '⚽', reading: 'Air Quality: Great for Play (AQI 26) • Power: 2.1 mW' }
+    ];
+
+    /* -------------------------------------------------------------------------
+       4. GAME STATE
+       ------------------------------------------------------------------------- */
+    const state = {
+      level: 0,
+      completed: new Set(),
+      deployedSpots: new Set(),
+      totalSi: 0,
+      totalAu: 0,
+      slots: [null, null],
+      attempts: 0,
+      successes: 0,
+      chipSpotted: 0,
+      safe: 0,
+      extra: 0,
+      gate1: 'OR',
+      gate2: 'XOR',
+      dffQ: 0,
+      extracted: false,
+      animating: false,
+      animProgress: 0
+    };
+
+    /* -------------------------------------------------------------------------
+       5. PCB CANVAS RENDERING
+       ------------------------------------------------------------------------- */
+    const canvas = document.getElementById('pcb-canvas');
+    const ctx = canvas.getContext('2d');
+    let speckles = [];
+
+    function makeSpeckles(count) {
+      speckles = [];
+      for (let i = 0; i < count; i++) {
+        speckles.push({
+          x: Math.random(),
+          y: Math.random(),
+          r: 1.2 + Math.random() * 2.5,
+          a: 0.2 + Math.random() * 0.35
+        });
+      }
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(rect.width));
+      canvas.height = Math.max(180, Math.floor(rect.height));
+      drawPCB();
+      drawWires();
+    }
+
+    function drawPCB() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const lvl = LEVELS[state.level];
+
+      const hasGray = state.slots.includes('GRAYSCALE');
+      const hasEdge = state.slots.includes('EDGE_DETECT');
+      const hasBlur = state.slots.includes('BLUR');
+      const hasInvert = state.slots.includes('INVERT');
+
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+
+      let filterStr = '';
+      if (hasGray) filterStr += 'grayscale(100%) contrast(120%) ';
+      if (hasBlur) filterStr += 'blur(4px) ';
+      if (hasInvert) filterStr += 'invert(100%) ';
+      ctx.filter = filterStr.trim() || 'none';
+
+      // Board base
+      ctx.fillStyle = hasEdge ? '#0F172A' : lvl.boardBg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Copper traces
+      ctx.strokeStyle = hasEdge ? '#34D399' : lvl.traceColor;
+      ctx.lineWidth = 2;
+      for (let i = 1; i <= 6; i++) {
+        const y = (h / 7) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w * 0.3, y);
+        ctx.lineTo(w * 0.36, y + (i % 2 === 0 ? 14 : -14));
+        ctx.lineTo(w, y + (i % 2 === 0 ? 14 : -14));
+        ctx.stroke();
+      }
+
+      // Colorful capacitors & resistors
+      const parts = [
+        { x: 0.10, y: 0.16, w: 0.08, h: 0.11, c: '#F59E0B' },
+        { x: 0.12, y: 0.68, w: 0.09, h: 0.12, c: '#EF4444' },
+        { x: 0.36, y: 0.12, w: 0.07, h: 0.09, c: '#38BDF8' },
+        { x: 0.82, y: 0.20, w: 0.08, h: 0.16, c: '#F97316' },
+        { x: 0.80, y: 0.68, w: 0.10, h: 0.10, c: '#EC4899' }
+      ];
+      parts.forEach(p => {
+        ctx.fillStyle = hasEdge ? '#1E293B' : p.c;
+        ctx.fillRect(p.x * w, p.y * h, p.w * w, p.h * h);
+        ctx.strokeStyle = hasEdge ? '#10B981' : '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(p.x * w, p.y * h, p.w * w, p.h * h);
+      });
+
+      // Microchip
+      const c = lvl.chip;
+      const cx = c.x * w, cy = c.y * h, cw = c.w * w, ch = c.h * h;
+
+      // Gold pins
+      ctx.fillStyle = hasEdge ? '#10B981' : '#FBBF24';
+      for (let i = 0; i < 6; i++) {
+        const px = cx + (cw / 7) * (i + 1) - 2;
+        ctx.fillRect(px, cy - 7, 4, 7);
+        ctx.fillRect(px, cy + ch, 4, 7);
+      }
+      for (let i = 0; i < 4; i++) {
+        const py = cy + (ch / 5) * (i + 1) - 2;
+        ctx.fillRect(cx - 7, py, 7, 4);
+        ctx.fillRect(cx + cw, py, 7, 4);
+      }
+
+      if (!state.extracted) {
+        ctx.fillStyle = hasEdge ? '#064E3B' : '#1E293B';
+        ctx.fillRect(cx, cy, cw, ch);
+        ctx.strokeStyle = hasEdge ? '#34D399' : '#94A3B8';
+        ctx.lineWidth = hasEdge ? 2.5 : 1.5;
+        ctx.strokeRect(cx, cy, cw, ch);
+
+        ctx.fillStyle = hasEdge ? '#34D399' : '#E2E8F0';
+        ctx.font = `bold ${Math.max(11, Math.floor(w * 0.024))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('CHIP', cx + cw / 2, cy + ch / 2 + 4);
+      } else {
+        ctx.strokeStyle = '#FBBF24';
+        ctx.setLineDash([5, 5]);
+        ctx.strokeRect(cx, cy, cw, ch);
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#FBBF24';
+        ctx.font = `bold ${Math.max(11, Math.floor(w * 0.022))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('SAVED!', cx + cw / 2, cy + ch / 2 + 4);
+      }
+
+      // Dust/noise speckles
+      if (!(hasGray && hasEdge)) {
+        speckles.forEach(s => {
+          ctx.fillStyle = `rgba(255, 240, 200, ${s.a})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      ctx.restore();
+
+      // Crisp Green AI Detection Box
+      if (state.chipSpotted === 1 && !state.extracted) {
+        ctx.save();
+        ctx.strokeStyle = '#10B981';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(cx - 10, cy - 10, cw + 20, ch + 20);
+
+        ctx.fillStyle = '#059669';
+        ctx.fillRect(cx - 10, cy - 30, 185, 20);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Microchip Found! 98% Conf.', cx - 4, cy - 16);
+        ctx.restore();
+      }
+
+      // Robotic Claw Arm Animation
+      if (state.animating) {
+        const p = state.animProgress;
+        const armX = cx + cw / 2;
+        const targetY = cy + ch / 2;
+        const armY = p < 0.5 ? (p * 2) * targetY : (1 - (p - 0.5) * 2) * targetY;
+
+        ctx.save();
+        ctx.strokeStyle = '#D97706';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(armX, 0);
+        ctx.lineTo(armX, armY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#F59E0B';
+        ctx.fillRect(armX - 20, armY - 6, 40, 14);
+        ctx.restore();
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       6. PHASE 1: FILTER PIPELINE
+       ------------------------------------------------------------------------- */
+    function initDragDrop() {
+      document.querySelectorAll('.filter-card').forEach(card => {
+        card.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', card.dataset.filter);
+        });
+      });
+
+      document.querySelectorAll('.drop-slot').forEach(slot => {
+        slot.addEventListener('dragover', e => {
+          e.preventDefault();
+          slot.classList.add('drag-over');
+        });
+        slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+        slot.addEventListener('drop', e => {
+          e.preventDefault();
+          slot.classList.remove('drag-over');
+          const f = e.dataTransfer.getData('text/plain');
+          setSlot(parseInt(slot.dataset.slot, 10), f);
+        });
+      });
+    }
+
+    function clickAddFilter(filter) {
+      if (state.extracted) return;
+      if (state.slots[0] === null) setSlot(0, filter);
+      else setSlot(1, filter);
+    }
+
+    function setSlot(idx, filter) {
+      if (state.extracted) return;
+      Sound.snap();
+      state.slots[idx] = filter;
+      evaluatePipeline();
+    }
+
+    function clearSlot(idx) {
+      if (state.extracted || state.slots[idx] === null) return;
+      Sound.click();
+      state.slots[idx] = null;
+      evaluatePipeline();
+    }
+
+    function resetPipeline() {
+      if (state.extracted) return;
+      Sound.click();
+      state.slots = [null, null];
+      evaluatePipeline();
+    }
+
+    const FILTER_LABELS = {
+      GRAYSCALE: 'Grayscale',
+      EDGE_DETECT: 'Edge Detection',
+      BLUR: 'Blur',
+      INVERT: 'Invert Colors'
+    };
+
+    function evaluatePipeline() {
+      const [s0, s1] = state.slots;
+      const el0 = document.getElementById('slot-0');
+      const el1 = document.getElementById('slot-1');
+      const res = document.getElementById('p1-result');
+      const badge = document.getElementById('cam-badge');
+      const fb = document.getElementById('p1-feedback');
+
+      el0.textContent = s0 ? FILTER_LABELS[s0] : 'Slot 1 (Drop Here)';
+      el1.textContent = s1 ? FILTER_LABELS[s1] : 'Slot 2 (Drop Here)';
+      el0.className = 'drop-slot' + (s0 ? ' filled' : '');
+      el1.className = 'drop-slot' + (s1 ? ' filled' : '');
+
+      document.querySelectorAll('.filter-card').forEach(c => {
+        c.classList.toggle('used', state.slots.includes(c.dataset.filter));
+      });
+
+      if (s0 && s1) state.attempts++;
+
+      const solved = (s0 === 'GRAYSCALE' && s1 === 'EDGE_DETECT');
+
+      if (solved) {
+        if (state.chipSpotted === 0) {
+          state.successes++;
+          Sound.chime();
+        }
+        state.chipSpotted = 1;
+        el0.classList.add('valid');
+        el1.classList.add('valid');
+        res.textContent = 'Chip Found!';
+        res.classList.add('found');
+        badge.textContent = 'Microchip Found! 98%';
+        badge.classList.add('found');
+        ['arr-1', 'arr-2', 'arr-3'].forEach(id => document.getElementById(id).classList.add('active'));
+        fb.className = 'callout success';
+        fb.innerHTML = '<strong>Awesome job!</strong> Grayscale removed the bright colors and Edge Detection outlined the microchip. Now head over to <strong>Step 2: Robot Brain</strong>!';
+      } else {
+        state.chipSpotted = 0;
+        res.textContent = 'Searching';
+        res.classList.remove('found');
+        badge.textContent = 'Scanning...';
+        badge.classList.remove('found');
+        ['arr-1', 'arr-2', 'arr-3'].forEach(id => document.getElementById(id).classList.remove('active'));
+
+        if (s0 === 'EDGE_DETECT' && s1 === 'GRAYSCALE') {
+          fb.className = 'callout warn';
+          fb.innerHTML = '<strong>So close!</strong> Edge Detection works best <em>after</em> Grayscale removes the bright colors. Try putting <strong>Grayscale</strong> in Slot 1 and <strong>Edge Detection</strong> in Slot 2!';
+        } else if (s0 === 'BLUR' || s1 === 'BLUR') {
+          fb.className = 'callout warn';
+          fb.innerHTML = '<strong>Watch out:</strong> Blur makes the chip pins fuzzy! Click the Blur slot to remove it and try Grayscale &rarr; Edge Detection.';
+        } else if (s0 === 'INVERT' || s1 === 'INVERT') {
+          fb.className = 'callout warn';
+          fb.innerHTML = '<strong>Good experiment!</strong> Invert Colors flips light and dark, but it does not outline the chip. Try Grayscale &rarr; Edge Detection.';
+        } else {
+          fb.className = 'callout';
+          fb.innerHTML = '<strong>Hint:</strong> Drag or click <strong>Grayscale</strong> into Slot 1, then <strong>Edge Detection</strong> into Slot 2 to spot the microchip!';
+        }
+      }
+
+      drawPCB();
+      evaluateLogic();
+      updateCoachAndProgress();
+    }
+
+    /* -------------------------------------------------------------------------
+       7. PHASE 2: DIGITAL LOGIC & LIVE MINI TRUTH TABLE
+       ------------------------------------------------------------------------- */
+    function evalGate(type, a, b) {
+      if (type === 'AND') return (a === 1 && b === 1) ? 1 : 0;
+      if (type === 'OR') return (a === 1 || b === 1) ? 1 : 0;
+      if (type === 'XOR') return (a !== b) ? 1 : 0;
+      return 0;
+    }
+
+    function toggleSwitch(which) {
+      if (state.extracted) return;
+      Sound.click();
+      state[which] = state[which] === 1 ? 0 : 1;
+      evaluateLogic();
+    }
+
+    function onGateChange() {
+      if (state.extracted) return;
+      Sound.click();
+      state.gate1 = document.getElementById('gate1-select').value;
+      state.gate2 = document.getElementById('gate2-select').value;
+      evaluateLogic();
+    }
+
+    function evaluateLogic() {
+      const lvl = LEVELS[state.level];
+
+      // Inputs
+      document.getElementById('bit-chip').textContent = state.chipSpotted;
+      document.getElementById('bit-chip').className = 'bit-pill' + (state.chipSpotted ? ' on' : '');
+      document.getElementById('in-chip-card').classList.toggle('on', state.chipSpotted === 1);
+
+      document.getElementById('bit-safe').textContent = state.safe;
+      document.getElementById('bit-safe').className = 'bit-pill' + (state.safe ? ' on' : '');
+      document.getElementById('in-safe-card').classList.toggle('on', state.safe === 1);
+      const btnSafe = document.getElementById('btn-safe');
+      btnSafe.textContent = state.safe ? 'Switch: ON (1)' : 'Switch: OFF (0)';
+      btnSafe.classList.toggle('on', state.safe === 1);
+
+      if (lvl.stages === 2) {
+        document.getElementById('bit-extra').textContent = state.extra;
+        document.getElementById('bit-extra').className = 'bit-pill' + (state.extra ? ' on' : '');
+        document.getElementById('in-extra-card').classList.toggle('on', state.extra === 1);
+        const btnEx = document.getElementById('btn-extra');
+        btnEx.textContent = state.extra ? 'Switch: ON (1)' : 'Switch: OFF (0)';
+        btnEx.classList.toggle('on', state.extra === 1);
+      }
+
+      // Gates
+      const g1Out = evalGate(state.gate1, state.chipSpotted, state.safe);
+      document.getElementById('gate1-out').textContent = g1Out;
+      document.getElementById('gate1-card').classList.toggle('on', g1Out === 1);
+
+      let finalD = g1Out;
+      if (lvl.stages === 2) {
+        finalD = evalGate(state.gate2, g1Out, state.extra);
+        document.getElementById('gate2-out').textContent = finalD;
+        document.getElementById('gate2-card').classList.toggle('on', finalD === 1);
+      }
+
+      // Memory Latch
+      document.getElementById('dff-d').textContent = finalD;
+      document.getElementById('dff-q').textContent = state.dffQ;
+      document.getElementById('dff-card').classList.toggle('latched', state.dffQ === 1);
+
+      const safeGates = (lvl.stages === 1)
+        ? (state.gate1 === 'AND')
+        : (state.gate1 === 'AND' && state.gate2 === 'AND');
+
+      document.getElementById('clk-btn').classList.toggle('ready', finalD === 1 && safeGates && !state.extracted);
+
+      // Update Live Mini Truth Table (for Gate 1)
+      updateMiniTruthTable(state.gate1, state.chipSpotted, state.safe);
+
+      // Feedback
+      const fb = document.getElementById('p2-feedback');
+      if (!state.extracted) {
+        if (finalD === 1 && safeGates) {
+          fb.className = 'callout success';
+          fb.innerHTML = '<strong>Ready to Extract (D = 1)!</strong> Every safety check is ON. Click <strong>Send Clock Pulse &amp; Extract Chip!</strong> on the Memory Latch.';
+        } else if (finalD === 1 && !safeGates) {
+          fb.className = 'callout warn';
+          fb.innerHTML = '<strong>Safety Check:</strong> Your output is 1, but an OR or XOR gate could move the robot even if a safety switch is OFF! Set your gate(s) to <strong>AND</strong>.';
+        } else {
+          fb.className = 'callout';
+          fb.innerHTML = lvl.stages === 1
+            ? '<strong>Safety Rule:</strong> The robot should ONLY extract when <strong>Chip Spotted = 1</strong> AND <strong>Robot Safety Lock = 1</strong>. Pick the <strong>AND</strong> gate and flip the switch ON.'
+            : `<strong>Two-Step Safety:</strong> All 3 checks (Chip Spotted, Robot Safety Lock, and ${lvl.extraLabel}) must be <strong>1</strong>. Set both Gate 1 and Gate 2 to <strong>AND</strong>!`;
+        }
+      }
+
+      drawWires(g1Out, finalD);
+    }
+
+    function updateMiniTruthTable(gateType, inA, inB) {
+      document.getElementById('tt-gate-name').textContent = `${gateType} Gate`;
+      const descMap = {
+        AND: 'Outputs 1 ONLY when BOTH Input A and Input B are 1 (like two keys on a treasure chest).',
+        OR: 'Outputs 1 if AT LEAST ONE input is 1 (like two doorbells).',
+        XOR: 'Outputs 1 ONLY when the two inputs are DIFFERENT.'
+      };
+      document.getElementById('tt-analogy').textContent = descMap[gateType];
+
+      const rows = [[0, 0], [0, 1], [1, 0], [1, 1]];
+      const tbody = document.getElementById('mini-tt-body');
+      tbody.innerHTML = rows.map(([a, b]) => {
+        const out = evalGate(gateType, a, b);
+        const isActive = (a === inA && b === inB);
+        return `<tr class="${isActive ? 'active-row' : ''}"><td>${a}</td><td>${b}</td><td>${out}</td></tr>`;
+      }).join('');
+    }
+
+    function pulseClock() {
+      if (state.extracted) return;
+      const lvl = LEVELS[state.level];
+      const g1Out = evalGate(state.gate1, state.chipSpotted, state.safe);
+      const finalD = lvl.stages === 2 ? evalGate(state.gate2, g1Out, state.extra) : g1Out;
+      const safeGates = (lvl.stages === 1)
+        ? (state.gate1 === 'AND')
+        : (state.gate1 === 'AND' && state.gate2 === 'AND');
+
+      const fb = document.getElementById('p2-feedback');
+
+      if (!safeGates) {
+        Sound.oops();
+        fb.className = 'callout error';
+        fb.innerHTML = '<strong>Blocked for Safety!</strong> Using OR or XOR could accidentally fire the robot arm. Change your logic gate(s) to <strong>AND</strong> first!';
+        return;
+      }
+
+      if (finalD !== 1) {
+        Sound.oops();
+        fb.className = 'callout warn';
+        fb.innerHTML = '<strong>Clock Pulsed (D = 0):</strong> The Memory Latch saved 0, so the robot stayed still. Make sure Step 1 found the chip and all safety switches are ON (1)!';
+        return;
+      }
+
+      // Extract!
+      Sound.robot();
+      state.dffQ = 1;
+      state.extracted = true;
+      animateExtraction();
+    }
+
+    function animateExtraction() {
+      state.animating = true;
+      state.animProgress = 0;
+      function frame() {
+        state.animProgress += 0.04;
+        drawPCB();
+        if (state.animProgress < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          state.animating = false;
+          finishExtraction();
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function finishExtraction() {
+      const lvl = LEVELS[state.level];
+      if (!state.completed.has(lvl.id)) {
+        state.completed.add(lvl.id);
+        state.totalSi += lvl.si;
+        state.totalAu += lvl.au;
+      }
+      updateImpactPill();
+      evaluateLogic();
+      drawPCB();
+
+      const btn = document.getElementById('phase3-btn');
+      btn.disabled = false;
+      btn.classList.add('unlocked');
+      btn.innerHTML = '&#127793; Give the Chip a New Life (Step 3) &rarr;';
+
+      const fb = document.getElementById('p2-feedback');
+      fb.className = 'callout success';
+      fb.innerHTML = `<strong>Microchip Extracted!</strong> You saved <strong>${lvl.si}g Silicon</strong> and <strong>${lvl.au}g Gold</strong>. Click the green button below to deploy your recycled sensor!`;
+
+      updateCoachAndProgress();
+    }
+
+    /* -------------------------------------------------------------------------
+       8. SVG WIRES
+       ------------------------------------------------------------------------- */
+    function drawWires(g1Out = 0, finalD = 0) {
+      const svg = document.getElementById('wire-svg');
+      const stage = document.getElementById('circuit-stage');
+      if (!svg || !stage) return;
+      const sr = stage.getBoundingClientRect();
+      const lvl = LEVELS[state.level];
+
+      function pt(id, side) {
+        const el = document.getElementById(id);
+        if (!el || el.style.display === 'none') return null;
+        const r = el.getBoundingClientRect();
+        return {
+          x: (side === 'right' ? r.right : r.left) - sr.left,
+          y: (r.top + r.height / 2) - sr.top
+        };
+      }
+
+      function wire(p1, p2, cls) {
+        if (!p1 || !p2) return '';
+        const mx = (p1.x + p2.x) / 2;
+        return `<path class="wire-path ${cls}" d="M ${p1.x} ${p1.y} C ${mx} ${p1.y}, ${mx} ${p2.y}, ${p2.x} ${p2.y}" />`;
+      }
+
+      let html = '';
+      const pChip = pt('in-chip-card', 'right');
+      const pSafe = pt('in-safe-card', 'right');
+      const pG1L = pt('gate1-card', 'left');
+      const pG1R = pt('gate1-card', 'right');
+      const pDffL = pt('dff-card', 'left');
+
+      html += wire(pChip, pG1L, state.chipSpotted ? 'on' : '');
+      html += wire(pSafe, pG1L, state.safe ? 'on' : '');
+
+      if (lvl.stages === 2) {
+        const pEx = pt('in-extra-card', 'right');
+        const pG2L = pt('gate2-card', 'left');
+        const pG2R = pt('gate2-card', 'right');
+        html += wire(pG1R, pG2L, g1Out ? 'on' : '');
+        html += wire(pEx, pG2L, state.extra ? 'on' : '');
+        html += wire(pG2R, pDffL, finalD ? 'on' : '');
+      } else {
+        html += wire(pG1R, pDffL, finalD ? 'on' : '');
+      }
+
+      svg.innerHTML = html;
+    }
+
+    /* -------------------------------------------------------------------------
+       9. LEVEL SWITCHING, PROGRESS & PHASE 3 NEIGHBORHOOD MAP
+       ------------------------------------------------------------------------- */
+    function selectLevel(idx) {
+      Sound.click();
+      state.level = idx;
+      state.slots = [null, null];
+      state.chipSpotted = 0;
+      state.safe = 0;
+      state.extra = 0;
+      state.gate1 = 'OR';
+      state.gate2 = 'XOR';
+      state.dffQ = 0;
+      state.extracted = false;
+
+      const lvl = LEVELS[idx];
+      document.getElementById('cam-tag').textContent = `Camera: ${lvl.name} (${lvl.grade})`;
+      document.getElementById('gate1-select').value = state.gate1;
+      document.getElementById('gate2-select').value = state.gate2;
+
+      const twoStage = lvl.stages === 2;
+      document.getElementById('in-extra-card').style.display = twoStage ? 'flex' : 'none';
+      document.getElementById('col-gate2').style.display = twoStage ? 'flex' : 'none';
+      if (twoStage) document.getElementById('extra-label').textContent = lvl.extraLabel;
+
+      const btn = document.getElementById('phase3-btn');
+      btn.disabled = true;
+      btn.classList.remove('unlocked');
+      btn.innerHTML = '&#128274; Extract the Microchip to Unlock Step 3';
+
+      document.querySelectorAll('.level-btn').forEach(b => {
+        const bIdx = parseInt(b.dataset.level, 10);
+        b.classList.toggle('active', bIdx === idx);
+        b.classList.toggle('completed', state.completed.has(bIdx));
+      });
+
+      makeSpeckles(lvl.noiseCount);
+      evaluatePipeline();
+      setTimeout(drawWires, 50);
+    }
+
+    function updateCoachAndProgress() {
+      const s1 = document.getElementById('step-1');
+      const s2 = document.getElementById('step-2');
+      const s3 = document.getElementById('step-3');
+      const coach = document.getElementById('coach-banner');
+      const text = document.getElementById('coach-text');
+
+      s1.className = 'step-pill ' + (state.chipSpotted ? 'done' : 'current');
+      s2.className = 'step-pill ' + (state.extracted ? 'done' : (state.chipSpotted ? 'current' : ''));
+      s3.className = 'step-pill ' + (state.extracted ? 'current' : '');
+
+      if (!state.chipSpotted) {
+        coach.className = 'coach-banner';
+        text.innerHTML = '<strong>Mission Coach:</strong> Start on the left! Add <strong>Grayscale</strong> and <strong>Edge Detection</strong> so our AI camera can spot the microchip.';
+      } else if (!state.extracted) {
+        coach.className = 'coach-banner';
+        text.innerHTML = '<strong>Mission Coach:</strong> Great AI vision! Now wire the <strong>Robot Brain</strong> on the right using <strong>AND</strong> gate(s), flip the safety switches ON, and press the Clock Pulse button.';
+      } else {
+        coach.className = 'coach-banner success';
+        text.innerHTML = '<strong>Mission Coach:</strong> Chip safely extracted! Click <strong>Give the Chip a New Life (Step 3)</strong> to place your recycled air sensor in the neighborhood!';
+      }
+    }
+
+    function updateImpactPill() {
+      document.getElementById('impact-pill').textContent =
+        `Saved: ${state.totalSi}g Si • ${state.totalAu}g Au • ${state.deployedSpots.size} Sensors`;
+      document.querySelectorAll('.level-btn').forEach(b => {
+        b.classList.toggle('completed', state.completed.has(parseInt(b.dataset.level, 10)));
+      });
+    }
+
+    function openPhase3Modal() {
+      Sound.chime();
+      const lvl = LEVELS[state.level];
+      document.getElementById('p3-chip-tag').textContent = `CHIP #${lvl.id + 1}`;
+      document.getElementById('p3-source-board').textContent = lvl.name;
+      document.getElementById('p3-mat').textContent = `${lvl.si}g Silicon, ${lvl.au}g Gold`;
+
+      const nextBtn = document.getElementById('next-lvl-btn');
+      if (state.level < LEVELS.length - 1) {
+        nextBtn.textContent = `Next Level: ${LEVELS[state.level + 1].name} →`;
+      } else {
+        nextBtn.textContent = 'Finish & Open Lab Mission Report →';
+      }
+
+      renderNeighborhood();
+      document.getElementById('phase3-modal').classList.add('open');
+    }
+
+    function renderNeighborhood() {
+      const map = document.getElementById('neighborhood-map');
+      map.innerHTML = NEIGHBORHOOD_SPOTS.map(spot => {
+        const isDep = state.deployedSpots.has(spot.id);
+        return `
+          <button class="spot-btn ${isDep ? 'deployed' : ''}" onclick="deployToSpot('${spot.id}')">
+            <span class="spot-emoji">${spot.emoji}</span>
+            <span>${spot.name}</span>
+            <span style="font-size:0.7rem; color:${isDep ? 'var(--green-dark)' : 'var(--text-muted)'};">
+              ${isDep ? 'Sensor Active!' : 'Click to Place'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function deployToSpot(spotId) {
+      Sound.chime();
+      state.deployedSpots.add(spotId);
+      updateImpactPill();
+      renderNeighborhood();
+
+      const spot = NEIGHBORHOOD_SPOTS.find(s => s.id === spotId);
+      document.getElementById('live-reading').innerHTML = `
+        <strong>${spot.emoji} ${spot.name} — Sensor Live!</strong><br/>
+        <span class="mono" style="color:var(--green-dark); font-weight:700;">${spot.reading}</span>
+      `;
+    }
+
+    function goNextLevel() {
+      closeModal('phase3-modal');
+      if (state.level < LEVELS.length - 1) {
+        selectLevel(state.level + 1);
+      } else {
+        openReportModal();
+      }
+    }
+
+    function openReportModal() {
+      Sound.click();
+      const acc = state.attempts === 0 ? 100 : Math.min(100, Math.round((state.successes / state.attempts) * 100));
+      document.getElementById('rep-levels').textContent = `${state.completed.size} / ${LEVELS.length}`;
+      document.getElementById('rep-acc').textContent = `${acc}%`;
+      document.getElementById('rep-saved').textContent = `${state.totalSi}g Si / ${state.totalAu}g Au`;
+      document.getElementById('rep-sensors').textContent = `${state.deployedSpots.size}`;
+      document.getElementById('report-modal').classList.add('open');
+    }
+
+    /* -------------------------------------------------------------------------
+       10. INIT
+       ------------------------------------------------------------------------- */
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      initDragDrop();
+      selectLevel(0);
+      resizeCanvas();
+    };
+  </script>
+</body>
+</html>
